@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Proposta Comercial - PDF & Impressão</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, sans-serif; background-color: #f4f6f9; padding: 20px; color: #333; }
+        .form-container { max-width: 1200px; margin: 0 auto; background: transparent; padding: 10px; }
+        h2.main-title { text-align: center; color: #004481; padding-bottom: 15px; margin-top: 0; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; }
+        
+        .section { background: #eef2f7; padding: 25px; border-radius: 12px; border: 1px solid #cfd8dc; margin-bottom: 25px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .section h3 { margin-top: 0; margin-bottom: 20px; color: #004481; font-size: 16px; border-left: 4px solid #004481; padding-left: 10px; }
+        
+        .logo-selection-bar { display: flex; align-items: center; gap: 20px; background: #e0e6ed; padding: 15px; border-radius: 12px; margin-bottom: 25px; border: 1px solid #b0bec5; }
+        .radio-box-group { display: flex; gap: 15px; }
+        .radio-box { display: flex; align-items: center; gap: 8px; background: #fff; padding: 10px 15px; border-radius: 8px; border: 1px solid #b0bec5; cursor: pointer; font-size: 13px; font-weight: bold; transition: 0.2s; }
+        .radio-box:hover { background: #f5f5f5; }
+
+        .grid-main { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+
+        /* Estrutura de Efeito Flutuante (Floating Labels) Totalmente Transparente */
+        .floating-group { position: relative; margin-bottom: 15px; width: 100%; }
+        .floating-group input, .floating-group textarea { width: 100%; padding: 18px 10px 6px 10px; border: 1px solid #b0bec5; border-radius: 8px; box-sizing: border-box; font-size: 14px; background: #fff; outline: none; transition: all 0.2s ease; }
+        .floating-group textarea { padding-top: 22px; }
+        .floating-group label { position: absolute; left: 10px; top: 14px; color: #757575; font-size: 13px; font-weight: 500; transition: all 0.2s ease; pointer-events: none; text-transform: none; background: transparent; }
+        
+        /* Estado Ativo do Modo Flutuação Inteligente sem Placeholder */
+        .floating-group input:focus ~ label,
+        .floating-group input:valid ~ label,
+        .floating-group textarea:focus ~ label,
+        .floating-group textarea:valid ~ label { top: 3px; font-size: 10px; color: #004481; font-weight: bold; text-transform: uppercase; background: transparent; }
+        .floating-group input:focus, .floating-group textarea:focus { border-color: #004481; box-shadow: 0 0 0 2px rgba(0,68,129,0.1); }
+
+        .field-group { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+        .cnpj-search-wrapper { display: flex; gap: 8px; margin-bottom: 15px; }
+        .cnpj-search-wrapper .floating-group { margin-bottom: 0; }
+        .btn-search { background: #004481; color: white; border: none; border-radius: 8px; padding: 0 20px; cursor: pointer; transition: 0.2s; }
+        .btn-search:hover { background: #002c54; }
+
+        .actions { display: flex; gap: 20px; margin-top: 10px; }
+        .btn { flex: 1; padding: 16px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 15px; text-transform: uppercase; color: white; transition: 0.3s; display: flex; align-items: center; justify-content: center; gap: 10px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .btn-pdf { background: #d32f2f; }
+        .btn-pdf:hover { background: #b71c1c; }
+        .btn-print { background: #004481; }
+        .btn-print:hover { background: #002c54; }
+
+        /* Área de Impressão e Estrutura PDF */
+        #print-area { display: none; width: 210mm; background: white; color: #000; padding: 15mm; position: relative; min-height: 297mm; box-sizing: border-box; }
+        #watermark { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 85%; opacity: 0.08; z-index: 0; pointer-events: none; }
+        .content-print { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; }
+        
+        /* Cabeçalho do PDF */
+        .os-header-table { width: 100%; border-collapse: collapse; margin-bottom: 25px; border: 2px solid #000; background: #fff; }
+        .os-header-table td { border: 1px solid #000; padding: 10px; vertical-align: middle; background: #fff; }
+        .os-logo-cell { width: 25%; text-align: center; }
+        .os-logo-cell img { max-width: 140px; max-height: 70px; object-fit: contain; }
+        .os-info-cell { width: 75%; text-align: left; line-height: 1.4; }
+        .os-empresa-nome { font-size: 16px; font-weight: bold; margin: 0 0 5px 0; text-transform: uppercase; }
+        .os-empresa-detalhes { font-size: 10px; margin: 0; color: #222; }
+
+        .table-pdf { width: 100%; border-collapse: collapse; font-size: 10px; margin-bottom: 12px; background: #fff; }
+        .table-pdf td { border: 1px solid #000; padding: 7px 9px; background: #fff; }
+        .gray-label { background: #e0e0e0 !important; font-weight: bold; text-transform: uppercase; font-size: 9px; }
+        .footer-address { margin-top: auto; text-align: center; font-size: 10px; color: #444; border-top: 1px solid #000; padding-top: 10px; line-height: 1.4; text-transform: uppercase; }
+
+        @media print {
+            body { background: none; padding: 0; }
+            .form-container { display: none !important; }
+            #print-area { display: block !important; margin: 0; border: none; background: #fff; }
+            .table-pdf td, .os-header-table td { background: #fff !important; }
+            .gray-label { background: #e0e0e0 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            @page { size: A4; margin: 0; }
+        }
+    </style>
+</head>
+<body onload="atualizarDesc()">
+
+<div class="form-container">
+    <h2 class="main-title">📄 Gerador de Proposta Comercial</h2>
+
+    <div class="logo-selection-bar">
+        <div class="radio-box-group">
+            <label class="radio-box"><input type="radio" name="logo_choice" value="arquivo" checked onclick="alternarLogoUI()"> Arquivo</label>
+            <label class="radio-box"><input type="radio" name="logo_choice" value="url" onclick="alternarLogoUI()"> Link (URL)</label>
+        </div>
+        <div style="flex:2">
+            <input type="file" id="logo_file" accept="image/*" onchange="processarLogoLocal(this)">
+            <input type="text" id="logo_url" style="display:none; width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #b0bec5;" oninput="processarLogoUrl(this)">
+        </div>
+        <div style="flex:1">
+            <div class="floating-group">
+                <input type="text" id="v_validade" required value="90 (noventa) dias">
+                <label>Validade</label>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-main">
+        <div class="section">
+            <h3>1. Dados do Fornecedor</h3>
+            
+            <div class="cnpj-search-wrapper">
+                <div class="floating-group" style="flex:1">
+                    <input type="text" id="f_cnpj" required oninput="validarCNPJ(this)" maxlength="18">
+                    <label>CNPJ do Fornecedor</label>
+                </div>
+                <button class="btn-search" onclick="buscarCNPJ('f')"><i class="fas fa-search"></i></button>
+            </div>
+
+            <div class="floating-group">
+                <input type="text" id="f_razao" required>
+                <label>Razão Social</label>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="f_ie" required>
+                    <label>Inscrição Estadual (I.E.)</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="f_tel" required oninput="validarTel(this)">
+                    <label>Telefone</label>
+                </div>
+            </div>
+
+            <div class="floating-group">
+                <input type="text" id="f_rua" required>
+                <label>Rua / Avenida / Praça / Travessa</label>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="f_num" required>
+                    <label>Nº (Vazio = S/N)</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="f_bairro" required>
+                    <label>Bairro</label>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="f_cid" required>
+                    <label>Cidade</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="f_uf" required maxlength="2">
+                    <label>UF</label>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="f_cep" required oninput="mascaraCEP(this)">
+                    <label>CEP</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="f_mail" required>
+                    <label>E-mail</label>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h3>2. Dados do Órgão / Cliente</h3>
+            
+            <div class="cnpj-search-wrapper">
+                <div class="floating-group" style="flex:1">
+                    <input type="text" id="r_doc" required oninput="validarCNPJ(this)" maxlength="18">
+                    <label>CNPJ / CPF do Cliente</label>
+                </div>
+                <button class="btn-search" onclick="buscarCNPJ('r')"><i class="fas fa-search"></i></button>
+            </div>
+
+            <div class="floating-group">
+                <input type="text" id="r_razao" required>
+                <label>Nome do Órgão / Cliente</label>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="r_ie" required>
+                    <label>Inscrição Estadual (I.E.)</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="r_tel" required oninput="validarTel(this)">
+                    <label>Telefone</label>
+                </div>
+            </div>
+
+            <div class="floating-group">
+                <input type="text" id="r_rua" required>
+                <label>Rua / Avenida / Praça / Travessa</label>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="r_num" required>
+                    <label>Nº (Vazio = S/N)</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="r_bairro" required>
+                    <label>Bairro</label>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="r_cid" required>
+                    <label>Cidade</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="r_uf" required maxlength="2">
+                    <label>UF</label>
+                </div>
+            </div>
+
+            <div class="field-group">
+                <div class="floating-group">
+                    <input type="text" id="r_cep" required oninput="mascaraCEP(this)">
+                    <label>CEP</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="r_mail" required>
+                    <label>E-mail</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="section">
+        <h3>3. Responsáveis e Valores</h3>
+        <div class="grid-main">
+            <div>
+                <div class="floating-group">
+                    <input type="text" id="s1_n" required>
+                    <label>Sócio 1 - Nome</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="s1_c" required oninput="validarCPF(this)" maxlength="14">
+                    <label>Sócio 1 - CPF</label>
+                </div>
+            </div>
+            <div>
+                <div class="floating-group">
+                    <input type="text" id="s2_n" required>
+                    <label>Sócio 2 - Nome (Opcional)</label>
+                </div>
+                <div class="floating-group">
+                    <input type="text" id="s2_c" required oninput="validarCPF(this)" maxlength="14">
+                    <label>Sócio 2 - CPF (Opcional)</label>
+                </div>
+            </div>
+        </div>
+        
+        <div class="field-group" style="margin-top:10px">
+            <div class="floating-group">
+                <input type="number" id="v_mbps" required oninput="atualizarDesc()">
+                <label>Quantidade de Mbps</label>
+            </div>
+            <div class="floating-group">
+                <input type="text" id="v_unit" required oninput="mascaraMoeda(this)">
+                <label>Valor por Mega (R$)</label>
+            </div>
+        </div>
+
+        <div class="floating-group">
+            <textarea id="v_obj" rows="5" required></textarea>
+            <label>Descrição do Objetivo</label>
+        </div>
+    </div>
+
+    <div class="actions">
+        <button class="btn btn-pdf" onclick="gerarPDF()"><i class="fas fa-file-pdf"></i> Gerar PDF</button>
+        <button class="btn btn-print" onclick="dispararImpressao()"><i class="fas fa-print"></i> Imprimir</button>
+    </div>
+</div>
+
+<div id="print-area">
+    <img id="watermark" src="">
+    <div class="content-print">
+        
+        <table class="os-header-table">
+            <tr>
+                <td class="os-logo-cell">
+                    <img id="os_logo_target" src="" alt="Logo">
+                </td>
+                <td class="os-info-cell">
+                    <div id="os_f_name" class="os-empresa-nome">SUA EMPRESA AQUI</div>
+                    <div id="os_f_details" class="os-empresa-detalhes">ENDEREÇO DA EMPRESA</div>
+                </td>
+            </tr>
+        </table>
+
+        <h2 style="text-align:center; font-size: 15px; margin-bottom: 20px; font-weight: bold; letter-spacing: 1px;">PROPOSTA COMERCIAL</h2>
+        
+        <p style="font-weight: bold; font-size: 10px; margin-bottom: 4px;">DADOS DO FORNECEDOR:</p>
+        <table class="table-pdf" id="tab_fornecedor"></table>
+        
+        <p style="font-weight: bold; font-size: 10px; margin-top: 8px; margin-bottom: 4px;">DADOS DO ÓRGÃO / CLIENTE:</p>
+        <table class="table-pdf" id="tab_cliente"></table>
+        
+        <p style="font-weight: bold; font-size: 10px; margin-top: 8px; margin-bottom: 4px;">DETALHAMENTO DOS SERVIÇOS E VALORES:</p>
+        <table class="table-pdf" id="tab_servicos"></table>
+        
+        <div id="assinaturas" style="margin-top: 60px; display: flex; justify-content: space-around; text-align: center; font-size: 11px;"></div>
+        
+        <div id="out_footer_addr" class="footer-address"></div>
+    </div>
+</div>
+
+<script>
+    function formatarIniciais(t) { return t ? t.toLowerCase().split(' ').map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ') : ""; }
+    function formatarNumero(n) { return (!n || n.trim() === "") ? "S/N" : "Nº " + n; }
+
+    function alternarLogoUI() {
+        const choice = document.querySelector('input[name="logo_choice"]:checked').value;
+        document.getElementById('logo_file').style.display = choice === 'arquivo' ? 'block' : 'none';
+        document.getElementById('logo_url').style.display = choice === 'url' ? 'block' : 'none';
+    }
+    
+    function injetarLogoNasImagens(src) {
+        document.getElementById('watermark').src = src;
+        document.getElementById('os_logo_target').src = src;
+    }
+
+    function processarLogoLocal(i) { 
+        if(i.files[0]) { 
+            let r = new FileReader(); 
+            r.onload = e => injetarLogoNasImagens(e.target.result); 
+            r.readAsDataURL(i.files[0]); 
+        } 
+    }
+    
+    function processarLogoUrl(i) { 
+        if(i.value.length > 5) {
+            injetarLogoNasImagens(i.value);
+        }
+    }
+
+    async function buscarCNPJ(prefixo) {
+        const idCnpj = prefixo === 'f' ? 'f_cnpj' : 'r_doc';
+        const cnpj = document.getElementById(idCnpj).value.replace(/\D/g,'');
+        try {
+            const resp = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpj}`);
+            const data = await resp.json();
+            document.getElementById(prefixo+'_razao').value = data.razao_social || "";
+            document.getElementById(prefixo+'_rua').value = data.logradouro || "";
+            document.getElementById(prefixo+'_num').value = data.numero || "";
+            document.getElementById(prefixo+'_bairro').value = data.bairro || "";
+            document.getElementById(prefixo+'_cid').value = data.municipio || "";
+            document.getElementById(prefixo+'_uf').value = data.uf || "";
+            document.getElementById(prefixo+'_cep').value = data.cep || "";
+            document.getElementById(prefixo+'_tel').value = data.ddd_telefone_1 || "";
+            document.getElementById(prefixo+'_mail').value = data.email || "";
+            
+            document.querySelectorAll('.floating-group input').forEach(input => {
+                input.dispatchEvent(new Event('input'));
+            });
+            atualizarDesc();
+        } catch(e) { alert("Erro ao buscar dados."); }
+    }
+
+    function preencherDados() {
+        const v = id => document.getElementById(id).value;
+        const n = id => document.getElementById(id);
+
+        const f_rua = formatarIniciais(v('f_rua')), f_num = formatarNumero(v('f_num')), f_bairro = formatarIniciais(v('f_bairro')), f_cid = formatarIniciais(v('f_cid')), f_uf = v('f_uf').toUpperCase();
+        const r_rua = formatarIniciais(v('r_rua')), r_num = formatarNumero(v('r_num')), r_bairro = formatarIniciais(v('r_bairro')), r_cid = formatarIniciais(v('r_cid')), r_uf = v('r_uf').toUpperCase();
+
+        const enderecoCompletoF = `${f_rua}, ${f_num}, Bairro ${f_bairro}, Cidade ${f_cid}-${f_uf} CEP: ${v('f_cep')}`;
+
+        n('os_f_name').innerText = v('f_razao').toUpperCase();
+        n('os_f_details').innerText = `${enderecoCompletoF} | CNPJ: ${v('f_cnpj')} | TEL: ${v('f_tel')} | E-MAIL: ${v('f_mail').toLowerCase()}`;
+        n('out_footer_addr').innerHTML = `${enderecoCompletoF}<br>Contato: ${v('f_tel')} | E-mail: ${v('f_mail').toLowerCase()}`;
+
+        let dadosSocioFornecedor = `<tr><td class="gray-label">REPRESENTANTE</td><td><b>${v('s1_n').toUpperCase()}</b></td><td class="gray-label">CPF SÓCIO 1</td><td>${v('s1_c')}</td></tr>`;
+        
+        if(v('s2_n').trim() !== "") {
+            dadosSocioFornecedor += `<tr><td class="gray-label">REPRESENTANTE 2</td><td><b>${v('s2_n').toUpperCase()}</b></td><td class="gray-label">CPF SÓCIO 2</td><td>${v('s2_c')}</td></tr>`;
+        }
+
+        n('tab_fornecedor').innerHTML = `
+            <tr><td class="gray-label" style="width:20%">RAZÃO SOCIAL</td><td colspan="3"><b>${v('f_razao').toUpperCase()}</b></td></tr>
+            <tr><td class="gray-label">ENDEREÇO</td><td colspan="3">${f_rua}, ${f_num}, Bairro ${f_bairro}</td></tr>
+            <tr><td class="gray-label">CIDADE/UF</td><td>${f_cid}/${f_uf}</td><td class="gray-label">CEP</td><td>${v('f_cep')}</td></tr>
+            <tr><td class="gray-label">CNPJ</td><td>${v('f_cnpj')}</td><td class="gray-label">I.E.</td><td>${v('f_ie')}</td></tr>
+            <tr><td class="gray-label">TELEFONE</td><td>${v('f_tel')}</td><td class="gray-label">E-MAIL</td><td>${v('f_mail').toLowerCase()}</td></tr>
+            ${dadosSocioFornecedor}`;
+
+        n('tab_cliente').innerHTML = `
+            <tr><td class="gray-label" style="width:20%">NOME/ÓRGÃO</td><td colspan="3"><b>${v('r_razao').toUpperCase()}</b></td></tr>
+            <tr><td class="gray-label">ENDEREÇO</td><td colspan="3">${r_rua}, ${r_num}, Bairro ${r_bairro}</td></tr>
+            <tr><td class="gray-label">CIDADE/UF</td><td>${r_cid}/${r_uf}</td><td class="gray-label">CEP</td><td>${v('r_cep')}</td></tr>
+            <tr><td class="gray-label">CNPJ/CPF</td><td>${v('r_doc')}</td><td class="gray-label">I.E.</td><td>${v('r_ie')}</td></tr>
+            <tr><td class="gray-label">TELEFONE</td><td>${v('r_tel')}</td><td class="gray-label">E-MAIL</td><td>${v('r_mail').toLowerCase()}</td></tr>`;
+
+        const qtdMbps = parseFloat(v('v_mbps')) || 0;
+        const valorPorMega = parseFloat(v('v_unit').replace(/\./g,'').replace(',','.')) || 0;
+        const totalMensal = qtdMbps * valorPorMega;
+        const totalAnual = totalMensal * 12;
+
+        n('tab_servicos').innerHTML = `
+            <tr class="gray-label" style="text-align:center">
+                <td>ITEM</td><td>DESCRIÇÃO</td><td>QUANT.</td><td>V. UNIT Mbps</td><td>TOTAL MENSAL</td><td>TOTAL ANUAL</td>
+            </tr>
+            <tr>
+                <td style="text-align:center">01</td>
+                <td style="font-size:9px; text-align:justify;">${v('v_obj')}</td>
+                <td style="text-align:center; white-space:nowrap;">${qtdMbps} Mbps</td>
+                <td style="text-align:right; white-space:nowrap;">R$ ${valorPorMega.toLocaleString('pt-BR',{minimumFractionDigits:2})}</td>
+                <td style="text-align:right; white-space:nowrap;"><b>R$ ${totalMensal.toLocaleString('pt-BR',{minimumFractionDigits:2})}</b></td>
+                <td style="text-align:right; white-space:nowrap;"><b>R$ ${totalAnual.toLocaleString('pt-BR',{minimumFractionDigits:2})}</b></td>
+            </tr>
+            <tr><td colspan="6"><b>VALIDADE DA PROPOSTA:</b> ${v('v_validade')}</td></tr>`;
+
+        let htmlAss = `<div style="width:40%; border-top:1px solid #000; padding-top:5px; margin-top:20px;"><b>${v('s1_n').toUpperCase()}</b><br>Sócio Adm.<br>CPF: ${v('s1_c')}</div>`;
+        if(v('s2_n').trim() !== "") {
+            htmlAss += `<div style="width:40%; border-top:1px solid #000; padding-top:5px; margin-top:20px;"><b>${v('s2_n').toUpperCase()}</b><br>Sócio Adm.<br>CPF: ${v('s2_c')}</div>`;
+        }
+        n('assinaturas').innerHTML = htmlAss;
+    }
+
+    function validarCNPJ(i) { i.value = i.value.replace(/\D/g,'').replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2'); }
+    function validarCPF(i) { i.value = i.value.replace(/\D/g,'').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/(\d{3})(\d{1,2})$/, '$1-$2'); }
+    function mascaraCEP(i) { i.value = i.value.replace(/\D/g,'').replace(/(\d{5})(\d)/, '$1-$2'); }
+    function validarTel(i) { i.value = i.value.replace(/\D/g,'').replace(/^(\d{2})(\d)/g, "($1) $2").replace(/(\d)(\d{4})$/, "$1-$2"); }
+    function mascaraMoeda(i) { let v = i.value.replace(/\D/g,''); v = (v/100).toFixed(2).replace(".",",").replace(/(\d)(\d{3})(\d{3}),/g,"$1.$2.$3,").replace(/(\d)(\d{3}),/g,"$1.$2,"); i.value = v; }
+    
+    function atualizarDesc() { 
+        const mbps = document.getElementById('v_mbps').value || 0;
+        document.getElementById('v_obj').value = `Prestação de serviços de internet de ultravelocidade e acesso à internet com velocidade de ${mbps} Mbps (full-duplex) via fibra óptica, garantindo máxima estabilidade e alto desempenho com suporte técnico especializado e manutenção integral inclusos durante a vigência do contrato; fornecendo a conectividade IP (Internet Protocol) que suporte aplicações TCP/IP e disponibilize o acesso à rede internet interligando o órgão e suas secretarias, bem como sublocais de todas as secretarias do município com LAN-to-LAN, além de disponibilizar um bloco de IPv4 /26 por setor.`; 
+    }
+    
+    function dispararImpressao() { preencherDados(); window.print(); }
+    
+    function gerarPDF() { 
+        preencherDados(); 
+        const el = document.getElementById('print-area'); 
+        el.style.display='block'; 
+        html2pdf().set({
+            margin: 10, 
+            filename: 'proposta_comercial.pdf', 
+            html2canvas: { scale: 3, useCORS: true }, 
+            jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        }).from(el).save().then(() => el.style.display='none'); 
+    }
+</script>
+</body>
+</html>
+
+```
